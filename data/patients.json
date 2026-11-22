@@ -1,0 +1,11 @@
+[
+    {
+        "patient_id": "P101",
+        "name": "sudha",
+        "age": "21",
+        "gender": "female",
+        "phone": "9123456780",
+        "username": "sudha",
+        "password": "sudha123"
+    }
+]

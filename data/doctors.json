@@ -1,0 +1,9 @@
+[
+    {
+        "doctor_id": "D101",
+        "name": "ravi kumar",
+        "specialization": "cardiologist",
+        "phone": "9876543210",
+        "fee": 500.0
+    }
+]
