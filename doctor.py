@@ -3,8 +3,6 @@ from storage import load_data, save_data
 
 DOCTOR_FILE = "data/doctors.json"
 
-
-# Function to add a doctor
 def add_doctor():
 
     doctors = load_data(DOCTOR_FILE)
@@ -38,7 +36,7 @@ def add_doctor():
         print("\nEnter a valid consultation fee!")
         return
 
-    # Generate doctor ID
+
     doctor_id = "D" + str(len(doctors) + 101)
 
     doctor = {
@@ -56,8 +54,6 @@ def add_doctor():
     print("\nDoctor added successfully!")
     print("Doctor ID:", doctor_id)
 
-
-# Function to view all doctors
 def view_doctors():
 
     doctors = load_data(DOCTOR_FILE)

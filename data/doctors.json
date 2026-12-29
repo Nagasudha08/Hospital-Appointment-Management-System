@@ -1,9 +1,16 @@
 [
     {
         "doctor_id": "D101",
-        "name": "ravi kumar",
-        "specialization": "cardiologist",
-        "phone": "9876543210",
+        "name": "Ravi Kumar",
+        "specialization": "Cardiologist",
+        "phone": "9876543211",
         "fee": 500.0
+    },
+    {
+        "doctor_id": "D102",
+        "name": "Priya Sharma",
+        "specialization": "Dermatologist",
+        "phone": "9876543212",
+        "fee": 600.0
     }
 ]

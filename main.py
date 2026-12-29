@@ -2,7 +2,6 @@
 from patient import register_patient, patient_login
 from receptionist import receptionist_login
 from doctor import view_doctors
-
 from appointment import (
     request_appointment,
     view_appointment_history,
@@ -11,12 +10,10 @@ from appointment import (
 )
 
 
-# Function for patient menu
 def patient_menu(patient):
 
     while True:
 
-        # Check appointment reminders
         check_appointment_reminders()
 
         print("\nPatient Menu")
@@ -48,13 +45,9 @@ def patient_menu(patient):
             print("\nInvalid choice! Please try again.")
 
 
-# Function for main menu
 def main_menu():
 
     while True:
-
-        # Check appointment reminders
-        check_appointment_reminders()
 
         print("\nHospital Appointment Management System")
         print("1. Patient Registration")
@@ -85,5 +78,4 @@ def main_menu():
             print("\nInvalid choice! Please try again.")
 
 
-# Start the application
 main_menu()

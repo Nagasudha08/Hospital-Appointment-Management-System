@@ -2,11 +2,11 @@
     {
         "appointment_id": "A101",
         "patient_id": "P101",
-        "patient_name": "sudha",
+        "patient_name": "Nagasudha",
         "doctor_id": "D101",
-        "appointment_date": "25-11-2026",
-        "appointment_time": "2:30 PM",
-        "reason": "FEVER",
+        "appointment_date": "30-12-2026",
+        "appointment_time": "02:30 AM",
+        "reason": "BP",
         "status": "Confirmed",
         "token": "T102",
         "reminder_sent": false

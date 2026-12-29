@@ -1,10 +1,10 @@
 [
     {
         "patient_id": "P101",
-        "name": "sudha",
-        "age": "21",
+        "name": "Nagasudha",
+        "age": 21,
         "gender": "female",
-        "phone": "9123456780",
+        "phone": "9876543210",
         "username": "sudha",
         "password": "sudha123"
     }

@@ -1,14 +1,12 @@
 
 from storage import load_data, save_data
 from notification import show_confirmation, show_warning, show_reminder
-
 from datetime import datetime, timedelta
 
 DOCTOR_FILE = "data/doctors.json"
 APPOINTMENT_FILE = "data/appointments.json"
 
 
-# Function to request an appointment
 def request_appointment(patient):
 
     doctors = load_data(DOCTOR_FILE)
@@ -18,40 +16,69 @@ def request_appointment(patient):
         print("\nNo doctors available!")
         return
 
-    print("\nAvailable Doctors")
+    print("\nSearch Doctors")
+    search_text = input(
+        "Enter doctor name or specialization: "
+    ).strip().lower()
+
+    if search_text == "":
+        print("\nPlease enter a name or specialization!")
+        return
+
+    matching_doctors = []
 
     for doctor in doctors:
+
+        name = doctor.get("name", "").lower()
+        specialization = doctor.get("specialization", "").lower()
+
+        if search_text in name or search_text in specialization:
+            matching_doctors.append(doctor)
+
+    if len(matching_doctors) == 0:
+        print("\nNo matching doctors found!")
+        return
+
+    print("\nMatching Doctors")
+
+    for doctor in matching_doctors:
         print("\nDoctor ID:", doctor["doctor_id"])
         print("Name:", doctor["name"])
         print("Specialization:", doctor["specialization"])
         print("Consultation Fee:", doctor["fee"])
 
     doctor_id = input("\nEnter Doctor ID: ").strip()
-    appointment_date = input("Enter date (DD-MM-YYYY): ").strip()
-    appointment_time = input("Enter time (10:30 AM): ").strip()
+
+    selected_doctor = None
+
+    for doctor in matching_doctors:
+
+        if doctor["doctor_id"] == doctor_id:
+            selected_doctor = doctor
+            break
+
+    if selected_doctor is None:
+        print("\nInvalid Doctor ID!")
+        return
+
+    appointment_date = input(
+        "Enter date (DD-MM-YYYY): "
+    ).strip()
+
+    appointment_time = input(
+        "Enter time (HH:MM AM/PM): "
+    ).strip()
+
     reason = input("Enter reason: ").strip()
 
     if (
-        doctor_id == "" or appointment_date == ""
-        or appointment_time == "" or reason == ""
+        appointment_date == ""
+        or appointment_time == ""
+        or reason == ""
     ):
         print("\nAll details are required!")
         return
 
-    # Check whether doctor exists
-    doctor_found = False
-
-    for doctor in doctors:
-
-        if doctor["doctor_id"] == doctor_id:
-            doctor_found = True
-            break
-
-    if doctor_found == False:
-        print("\nInvalid Doctor ID!")
-        return
-
-    # Check date and time
     try:
 
         appointment_datetime = datetime.strptime(
@@ -63,12 +90,77 @@ def request_appointment(patient):
             print("\nPlease enter a future date and time!")
             return
 
+        appointment_date = appointment_datetime.strftime("%d-%m-%Y")
+        appointment_time = appointment_datetime.strftime("%I:%M %p")
+
     except ValueError:
-        print("\nEnter date as DD-MM-YYYY and time as 10:30 AM!")
+        print("\nEnter date as DD-MM-YYYY and time as HH:MM AM/PM!")
         return
 
-    # Generate appointment ID
+    for appointment in appointments:
+
+        if (
+            appointment.get("doctor_id") == doctor_id
+            and appointment.get("status") == "Confirmed"
+        ):
+
+            try:
+
+                existing_datetime = datetime.strptime(
+                    appointment["appointment_date"] + " "
+                    + appointment["appointment_time"],
+                    "%d-%m-%Y %I:%M %p"
+                )
+
+                if existing_datetime == appointment_datetime:
+                    print("\nDoctor is not available at this time!")
+                    return
+
+            except (ValueError, KeyError):
+                continue
+
+    for appointment in appointments:
+
+        if (
+            appointment.get("patient_id") == patient["patient_id"]
+            and appointment.get("doctor_id") == doctor_id
+            and appointment.get("status") in ["Pending", "Confirmed"]
+        ):
+
+            try:
+
+                existing_datetime = datetime.strptime(
+                    appointment["appointment_date"] + " "
+                    + appointment["appointment_time"],
+                    "%d-%m-%Y %I:%M %p"
+                )
+
+                if existing_datetime == appointment_datetime:
+                    print("\nYou already have an appointment request for this slot!")
+                    return
+
+            except (ValueError, KeyError):
+                continue
+
     appointment_id = "A" + str(len(appointments) + 101)
+
+    print("\n----- Appointment Summary -----")
+    print("Appointment ID:", appointment_id)
+    print("Patient Name:", patient["name"])
+    print("Doctor Name:", selected_doctor["name"])
+    print("Specialization:", selected_doctor["specialization"])
+    print("Date:", appointment_date)
+    print("Time:", appointment_time)
+    print("Reason:", reason)
+    print("Status: Pending")
+
+    confirmation = input(
+        "\nDo you want to submit this appointment? (Y/N): "
+    ).strip().lower()
+
+    if confirmation != "y":
+        print("\nAppointment request not submitted!")
+        return
 
     appointment = {
         "appointment_id": appointment_id,
@@ -87,16 +179,16 @@ def request_appointment(patient):
 
     save_data(APPOINTMENT_FILE, appointments)
 
-    print("\nAppointment request submitted!")
+    print("\nAppointment request submitted successfully!")
     print("Appointment ID:", appointment_id)
     print("Status: Pending")
 
     show_confirmation(
-        "Your appointment request has been submitted!\nStatus: Pending"
+        "Your appointment request has been submitted!\n"
+        "Status: Pending"
     )
 
 
-# Function to view pending appointments
 def view_pending_appointments():
 
     appointments = load_data(APPOINTMENT_FILE)
@@ -107,7 +199,7 @@ def view_pending_appointments():
 
     for appointment in appointments:
 
-        if appointment["status"] == "Pending":
+        if appointment.get("status") == "Pending":
 
             found = True
 
@@ -122,22 +214,23 @@ def view_pending_appointments():
         print("\nNo pending appointments!")
 
 
-# Function to approve an appointment
 def approve_appointment():
 
     appointments = load_data(APPOINTMENT_FILE)
 
     view_pending_appointments()
 
-    appointment_id = input("\nEnter Appointment ID to approve: ").strip()
+    appointment_id = input(
+        "\nEnter Appointment ID to approve: "
+    ).strip()
 
     selected_appointment = None
 
     for appointment in appointments:
 
         if (
-            appointment["appointment_id"] == appointment_id
-            and appointment["status"] == "Pending"
+            appointment.get("appointment_id") == appointment_id
+            and appointment.get("status") == "Pending"
         ):
             selected_appointment = appointment
             break
@@ -146,19 +239,36 @@ def approve_appointment():
         print("\nInvalid Appointment ID!")
         return
 
-    # Check whether doctor has another appointment at the same time
     slot_available = True
 
     for appointment in appointments:
 
         if (
-            appointment["doctor_id"] == selected_appointment["doctor_id"]
-            and appointment["appointment_date"] == selected_appointment["appointment_date"]
-            and appointment["appointment_time"] == selected_appointment["appointment_time"]
-            and appointment["status"] == "Confirmed"
+            appointment.get("appointment_id") != appointment_id
+            and appointment.get("doctor_id") == selected_appointment["doctor_id"]
+            and appointment.get("status") == "Confirmed"
         ):
-            slot_available = False
-            break
+
+            try:
+
+                existing_datetime = datetime.strptime(
+                    appointment["appointment_date"] + " "
+                    + appointment["appointment_time"],
+                    "%d-%m-%Y %I:%M %p"
+                )
+
+                selected_datetime = datetime.strptime(
+                    selected_appointment["appointment_date"] + " "
+                    + selected_appointment["appointment_time"],
+                    "%d-%m-%Y %I:%M %p"
+                )
+
+                if existing_datetime == selected_datetime:
+                    slot_available = False
+                    break
+
+            except (ValueError, KeyError):
+                continue
 
     if slot_available == False:
 
@@ -168,10 +278,11 @@ def approve_appointment():
 
         print("\nDoctor already has an appointment at this time!")
 
-        show_warning("Appointment rejected! This time slot is already booked.")
+        show_warning(
+            "Appointment rejected! This time slot is already booked."
+        )
         return
 
-    # Generate token
     token = "T" + str(len(appointments) + 101)
 
     selected_appointment["status"] = "Confirmed"
@@ -190,22 +301,23 @@ def approve_appointment():
     )
 
 
-# Function to reject an appointment
 def reject_appointment():
 
     appointments = load_data(APPOINTMENT_FILE)
 
     view_pending_appointments()
 
-    appointment_id = input("\nEnter Appointment ID to reject: ").strip()
+    appointment_id = input(
+        "\nEnter Appointment ID to reject: "
+    ).strip()
 
     selected_appointment = None
 
     for appointment in appointments:
 
         if (
-            appointment["appointment_id"] == appointment_id
-            and appointment["status"] == "Pending"
+            appointment.get("appointment_id") == appointment_id
+            and appointment.get("status") == "Pending"
         ):
             selected_appointment = appointment
             break
@@ -223,7 +335,6 @@ def reject_appointment():
     show_warning("Your appointment request has been rejected!")
 
 
-# Function to cancel patient's own appointment
 def cancel_patient_appointment(patient):
 
     appointments = load_data(APPOINTMENT_FILE)
@@ -235,8 +346,8 @@ def cancel_patient_appointment(patient):
     for appointment in appointments:
 
         if (
-            appointment["patient_id"] == patient["patient_id"]
-            and appointment["status"] in ["Pending", "Confirmed"]
+            appointment.get("patient_id") == patient["patient_id"]
+            and appointment.get("status") in ["Pending", "Confirmed"]
         ):
 
             found = True
@@ -254,22 +365,39 @@ def cancel_patient_appointment(patient):
         print("\nNo appointments available for cancellation!")
         return
 
-    appointment_id = input("\nEnter Appointment ID to cancel: ").strip()
+    appointment_id = input(
+        "\nEnter Appointment ID to cancel: "
+    ).strip()
 
     selected_appointment = None
 
     for appointment in appointments:
 
         if (
-            appointment["appointment_id"] == appointment_id
-            and appointment["patient_id"] == patient["patient_id"]
-            and appointment["status"] in ["Pending", "Confirmed"]
+            appointment.get("appointment_id") == appointment_id
+            and appointment.get("patient_id") == patient["patient_id"]
+            and appointment.get("status") in ["Pending", "Confirmed"]
         ):
             selected_appointment = appointment
             break
 
     if selected_appointment is None:
         print("\nInvalid Appointment ID!")
+        return
+
+    print("\n----- Cancellation Details -----")
+    print("Appointment ID:", selected_appointment["appointment_id"])
+    print("Doctor ID:", selected_appointment["doctor_id"])
+    print("Date:", selected_appointment["appointment_date"])
+    print("Time:", selected_appointment["appointment_time"])
+    print("Status:", selected_appointment["status"])
+
+    confirmation = input(
+        "\nAre you sure you want to cancel? (Y/N): "
+    ).strip().lower()
+
+    if confirmation != "y":
+        print("\nAppointment cancellation stopped!")
         return
 
     selected_appointment["status"] = "Cancelled"
@@ -285,7 +413,6 @@ def cancel_patient_appointment(patient):
     )
 
 
-# Function to view appointment history
 def view_appointment_history(patient):
 
     appointments = load_data(APPOINTMENT_FILE)
@@ -296,7 +423,7 @@ def view_appointment_history(patient):
 
     for appointment in appointments:
 
-        if appointment["patient_id"] == patient["patient_id"]:
+        if appointment.get("patient_id") == patient["patient_id"]:
 
             found = True
 
@@ -306,14 +433,13 @@ def view_appointment_history(patient):
             print("Time:", appointment["appointment_time"])
             print("Status:", appointment["status"])
 
-            if appointment["status"] == "Confirmed":
+            if appointment.get("status") == "Confirmed":
                 print("Token:", appointment["token"])
 
     if found == False:
         print("\nNo appointment history found!")
 
 
-# Function to check appointment reminders
 def check_appointment_reminders():
 
     appointments = load_data(APPOINTMENT_FILE)
@@ -324,7 +450,7 @@ def check_appointment_reminders():
     for appointment in appointments:
 
         if (
-            appointment["status"] == "Confirmed"
+            appointment.get("status") == "Confirmed"
             and appointment.get("reminder_sent", False) == False
         ):
 
@@ -341,7 +467,6 @@ def check_appointment_reminders():
                     "%d-%m-%Y %I:%M %p"
                 )
 
-                # Calculate one hour before appointment
                 reminder_datetime = appointment_datetime - timedelta(hours=1)
 
                 if reminder_datetime <= current_time < appointment_datetime:
@@ -362,12 +487,10 @@ def check_appointment_reminders():
 
                     reminder_messages.append(message)
 
-            except ValueError:
+            except (ValueError, KeyError):
                 continue
 
-    # Save reminder status
     save_data(APPOINTMENT_FILE, appointments)
 
-    # Display reminder popups
     for message in reminder_messages:
         show_reminder(message)

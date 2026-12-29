@@ -3,8 +3,6 @@ from storage import load_data, save_data
 
 PATIENT_FILE = "data/patients.json"
 
-
-# Function to register a patient
 def register_patient():
 
     patients = load_data(PATIENT_FILE)
@@ -25,14 +23,27 @@ def register_patient():
         print("\nAll details are required!")
         return
 
-    # Check whether username already exists
+    try:
+        age = int(age)
+
+        if age <= 0:
+            print("\nEnter a valid age!")
+            return
+
+    except ValueError:
+        print("\nAge must be a number!")
+        return
+
+    if not phone.isdigit() or len(phone) != 10:
+        print("\nEnter a valid 10-digit phone number!")
+        return
+
     for patient in patients:
 
         if patient["username"] == username:
             print("\nUsername already exists!")
             return
 
-    # Generate patient ID
     patient_id = "P" + str(len(patients) + 101)
 
     patient = {
@@ -53,7 +64,6 @@ def register_patient():
     print("Patient ID:", patient_id)
 
 
-# Function for patient login
 def patient_login():
 
     patients = load_data(PATIENT_FILE)
